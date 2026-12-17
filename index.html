@@ -343,15 +343,54 @@ document.getElementById('close').addEventListener('click',closeBox);
 lightbox.addEventListener('click',e=>{if(e.target===lightbox)closeBox();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBox();});
 
-document.getElementById('reviewForm').addEventListener('submit',function(e){
+
+document.getElementById('reviewForm').addEventListener('submit', async function(e){
  e.preventDefault();
- const name=document.getElementById('reviewName').value.trim();
- const rating=this.querySelector('input[name="rating"]:checked');
- const message=document.getElementById('reviewMessage').value.trim();
- if(!name||!rating||!message){alert('لطفاً نام، امتیاز و متن نظر را کامل کنید.');return;}
- const text=['سلام، نظر جدید برای تأسیسات فنی گیشا','نام: '+name,'امتیاز: '+rating.value+' از ۵','نظر: '+message].join('\n');
- window.location.href='https://wa.me/989123344299?text='+encodeURIComponent(text);
+
+ const name = document.getElementById('reviewName').value.trim();
+ const rating = this.querySelector('input[name="rating"]:checked');
+ const message = document.getElementById('reviewMessage').value.trim();
+ const btn = this.querySelector('button[type="submit"]';
+
+ if(!name || !rating || !message){
+   alert('لطفاً نام، امتیاز و متن نظر را کامل کنید.');
+   return;
+ }
+
+ btn.disabled = true;
+ btn.textContent = 'در حال ارسال...';
+
+ try {
+   const response = await fetch('https://urrpjaoukfhumhdwzysf.supabase.co/rest/v1/reviews', {
+     method: 'POST',
+     headers: {
+       'Content-Type': 'application/json',
+       'apikey':sb_publishable_Cepr-fhxtT6DT6ommnj4sw_6WMlVqTN
+       'Authorization': 'Bearersb_publishable_Cepr-fhxtT6DT6ommnj4sw_6WMlVqTN ',
+       'Prefer': 'return=minimal'
+     },
+     body: JSON.stringify({
+       name: name,
+       rating: Number(rating.value),
+       message: message,
+       approved: false,
+       reply: null
+     })
+   });
+
+   if(!response.ok) throw new Error();
+
+   alert('نظر شما با موفقیت ثبت شد و پس از بررسی نمایش داده می‌شود.');
+   this.reset();
+
+ } catch(error) {
+   alert('ارسال نظر انجام نشد. لطفاً دوباره تلاش کنید.');
+ }
+
+ btn.disabled = false;
+ btn.textContent = 'ارسال نظر';
 });
+
 
 document.getElementById('menu').addEventListener('click',()=>document.getElementById('nav').classList.toggle('open'));
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>document.getElementById('nav').classList.remove('open')));
